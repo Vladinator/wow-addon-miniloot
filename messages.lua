@@ -2481,7 +2481,7 @@ local function CompareTestResults(result, args, isMoney)
         for k, v in pairs(result) do
             if k ~= "Type" then
                 if not usedKeys[k] then
-                    if ValuesAreSameish(v, arg) or (isMoney and ValuesAreSameish(C_CurrencyInfo.GetCoinText(v), arg)) then
+                    if ValuesAreSameish(v, arg) or (isMoney and ValuesAreSameish(C_CurrencyInfo.GetCoinText(v --[[@as number]]), arg)) then
                         usedKeys[k] = i
                         count = count + 1
                         break

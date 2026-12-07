@@ -683,13 +683,20 @@ end
 ---@param skipColor? boolean
 ---@return string
 local function FormatNumberGainLoss(value, delta, skipColor)
-    local text = FormatNumber(value)
+    local text = FormatNumber(abs(value))
     text = format("%s%s", value < 0 and "-" or "", text)
     if not skipColor then
         text = ColorByDelta(text, delta)
     end
     return text
 end
+
+---@type table<MiniLootMessageFormatSimpleParserResults["Type"], boolean?>
+local LossTypes = {
+    ReputationLoss = true,
+    ReputationLossWarband = true,
+    ExperienceLoss = true,
+}
 
 ---@param results MiniLootMessageFormatSimpleParserResults[]
 ---@param key string
@@ -702,10 +709,11 @@ local function SumByKey(results, key, skipNilValues)
         ---@param acc number
         function(acc, val)
             local v = val[key]
+            local isLoss = LossTypes[val.Type]
             if includeNil and v == nil then
-                return acc + 1
+                return acc + (isLoss and -1 or 1)
             elseif type(v) == "number" then
-                return acc + v
+                return acc + (isLoss and -v or v)
             end
             return acc
         end,
